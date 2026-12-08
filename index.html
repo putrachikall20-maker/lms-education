@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10142b">
+  <title>SMP SMART LEARNING</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--bg:#0b1020;--panel:#141b31;--panel2:#1b2540;--line:#293653;--text:#edf2ff;--muted:#9aa8c7;--primary:#7c6cff;--cyan:#42d6e8;--green:#40d6a1;--red:#ff718b}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#1b2450 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Segoe UI,sans-serif}
+    button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 16px;background:var(--primary);color:white;font-weight:700}button.secondary{background:#273451;color:#dce5ff}button.danger{background:#8e3148}
+    input,textarea,select{width:100%;background:#0d1428;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--text);outline:none}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 6px}
+    .shell{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{padding:24px 16px;background:#0e1529;border-right:1px solid var(--line);position:sticky;top:0;height:100vh}
+    .brand{display:flex;gap:11px;align-items:center;font-weight:900;font-size:17px;margin:0 8px 30px}.logo{width:40px;height:40px;border-radius:13px;background:linear-gradient(135deg,var(--primary),var(--cyan));display:grid;place-items:center;color:#081024;font-weight:900}
+    .nav{display:grid;gap:7px}.nav button{background:transparent;color:var(--muted);text-align:left;font-weight:600}.nav button.active,.nav button:hover{background:#202b49;color:white}
+    .side-bottom{position:absolute;bottom:20px;left:16px;right:16px}.main{padding:28px 34px;max-width:1500px;width:100%;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:25px}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.muted{color:var(--muted)}h1{font-size:clamp(24px,3vw,34px);margin:4px 0}h2{font-size:20px;margin:0 0 14px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px}.card{background:linear-gradient(145deg,var(--panel),#111a30);border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.stat{font-size:29px;font-weight:850;margin-top:6px}.section{margin-top:26px}.two{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}.course-list,.stack{display:grid;gap:11px}.course{padding:14px;border:1px solid var(--line);border-radius:13px;background:#111a30}.course strong{display:block}.pill{display:inline-block;background:#26345a;color:#bfcaff;padding:4px 9px;border-radius:30px;font-size:11px;margin-top:7px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.empty{padding:25px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:12px}.hidden{display:none!important}.auth{min-height:100vh;display:grid;place-items:center;padding:20px}.auth-card{width:min(440px,100%);padding:30px;background:var(--panel);border:1px solid var(--line);border-radius:22px}.auth-card h1{margin:12px 0 4px}.form-actions{display:flex;gap:9px;margin-top:17px}.form-actions button{flex:1}.notice{padding:12px;border-radius:10px;background:#332b1e;color:#ffdb9d;margin:12px 0;font-size:13px}.error{color:#ff9cad;margin-top:10px}.success{color:var(--green)}.toolbar{display:flex;gap:9px;flex-wrap:wrap}.modal{position:fixed;inset:0;background:#050916c9;display:grid;place-items:center;padding:18px;z-index:5}.modal-box{width:min(560px,100%);background:var(--panel);border:1px solid var(--line);padding:23px;border-radius:18px;max-height:90vh;overflow:auto}
+    @media(max-width:950px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.shell{grid-template-columns:1fr}.sidebar{height:auto;position:relative;padding:13px}.brand{margin:0 5px 10px}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap;padding:9px 12px}.side-bottom{position:static;margin-top:10px}.main{padding:22px 16px}}
+    @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.top{align-items:flex-start;flex-direction:column}.main{padding:18px 12px}.card{padding:14px}}
+  </style>
+</head>
+<body>
+<div id="authView" class="auth">
+  <div class="auth-card">
+    <div class="logo">SL</div><div class="eyebrow" style="margin-top:18px">Platform pembelajaran digital</div>
+    <h1>SMP SMART LEARNING</h1><p class="muted">Belajar, berkarya, dan berkembang bersama.</p>
+    <div id="authNotice" class="notice">Hubungkan Supabase terlebih dahulu dengan mengisi SUPABASE_URL dan SUPABASE_ANON_KEY di bagian konfigurasi file index.html.</div>
+    <form id="loginForm">
+      <label>Email</label><input id="email" type="email" required placeholder="nama@email.com">
+      <label>Password</label><input id="password" type="password" required placeholder="Masukkan password">
+      <div class="form-actions"><button type="submit">Masuk</button><button class="secondary" type="button" id="showRegister">Daftar</button></div>
+    </form>
+    <div id="authMessage" class="error"></div>
+  </div>
+</div>
+
+<div id="appView" class="shell hidden">
+  <aside class="sidebar">
+    <div class="brand"><div class="logo">SL</div><div>SMP SMART<br><span class="muted">LEARNING</span></div></div>
+    <nav class="nav">
+      <button class="active" data-page="dashboard">⌂ Dashboard</button>
+      <button data-page="courses">▣ Kelas & Materi</button>
+      <button data-page="assignments">✎ Tugas</button>
+      <button data-page="announcements">◉ Pengumuman</button>
+      <button data-page="grades">★ Nilai Saya</button>
+    </nav>
+    <div class="side-bottom"><div class="muted" id="sideUser" style="font-size:13px;margin-bottom:10px"></div><button class="secondary" id="logoutBtn" style="width:100%">Keluar</button></div>
+  </aside>
+  <main class="main">
+    <header class="top"><div><div class="eyebrow">Learning management system</div><h1 id="pageTitle">Dashboard</h1><div class="muted" id="welcomeText">Selamat datang.</div></div><div class="toolbar"><span class="pill" id="rolePill">SISWA</span><button id="primaryAction" class="hidden">＋ Tambah</button></div></header>
+    <div id="pageContent"></div>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden"><div class="modal-box"><div class="row"><h2 id="modalTitle">Tambah data</h2><button class="secondary" id="closeModal">Tutup</button></div><div id="modalContent"></div></div></div>
+
+<script>
+/* ================= SUPABASE CONFIG =================
+   1. Buat project di https://supabase.com
+   2. Project Settings > API: salin Project URL dan anon/public key.
+   3. Isi dua nilai di bawah. Jangan pernah gunakan service_role key di frontend.
+*/
+const SUPABASE_URL = "https://yzhderoyktlsfsmsdhnr.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_qZyXJX_xQuVuE7AZcajNzA_DLYuyXQQ";
+const configured = !SUPABASE_URL.includes("YOUR-PROJECT") && !SUPABASE_ANON_KEY.includes("YOUR_");
+const db = configured ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let currentUser = null, profile = null, currentPage = "dashboard", coursesCache = [];
+const $ = id => document.getElementById(id);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const dateFmt = value => value ? new Date(value).toLocaleDateString("id-ID",{day:"numeric",month:"short",year:"numeric"}) : "Tanpa batas";
+function message(id, text, cls="error"){ $(id).textContent=text; $(id).className=cls; }
+function requireConfig(){ if(!db) throw new Error("Konfigurasi Supabase belum diisi pada index.html."); }
+function isStaff(){ return profile && ["admin","guru"].includes(profile.role); }
+
+$("showRegister").addEventListener("click", async()=>{
+  if(!configured){message("authMessage","Isi konfigurasi Supabase terlebih dahulu.");return;}
+  const email=$("email").value.trim(), password=$("password").value;
+  if(!email || password.length<8){message("authMessage","Isi email dan password minimal 8 karakter.");return;}
+  try{
+    const {error}=await db.auth.signUp({email,password,options:{data:{full_name:email.split("@")[0]}}});
+    if(error) throw error;
+    message("authMessage","Pendaftaran berhasil. Periksa email untuk verifikasi jika fitur tersebut aktif.","success");
+  }catch(e){message("authMessage",e.message);}
+});
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{requireConfig();message("authMessage","Memproses...");
+    const {error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+    if(error)throw error;
+  }catch(err){message("authMessage",err.message);}
+});
+$("logoutBtn").addEventListener("click",async()=>{if(db)await db.auth.signOut();});
+$("closeModal").addEventListener("click",()=>$("modal").classList.add("hidden"));
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+$("primaryAction").addEventListener("click",()=>openCreateForm());
+
+async function boot(){
+  if(!configured){$("authNotice").classList.remove("hidden");return;}
+  $("authNotice").classList.add("hidden");
+  const {data:{session}}=await db.auth.getSession();
+  if(session) await loadApp(session.user);
+  db.auth.onAuthStateChange((_event,session)=>{if(session)loadApp(session.user);else showAuth();});
+}
+function showAuth(){$("appView").classList.add("hidden");$("authView").classList.remove("hidden");}
+async function loadApp(user){
+  currentUser=user;
+  const {data,error}=await db.from("profiles").select("*").eq("id",user.id).single();
+  if(error){message("authMessage","Profil belum tersedia: "+error.message);showAuth();return;}
+  profile=data;
+  $("authView").classList.add("hidden");$("appView").classList.remove("hidden");
+  $("sideUser").textContent=profile.full_name+" · "+profile.role.toUpperCase();
+  $("rolePill").textContent=profile.role.toUpperCase();
+  $("welcomeText").textContent="Halo, "+profile.full_name+"! Selamat belajar hari ini.";
+  navigate(currentPage);
+}
+function navigate(page){
+  currentPage=page;
+  document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+  const titles={dashboard:"Dashboard",courses:"Kelas & Materi",assignments:"Tugas",announcements:"Pengumuman",grades:"Nilai Saya"};
+  $("pageTitle").textContent=titles[page]||"Dashboard";
+  $("primaryAction").classList.toggle("hidden",!(isStaff() && ["courses","announcements"].includes(page)));
+  renderPage();
+}
+async function renderPage(){
+  const root=$("pageContent");root.innerHTML='<div class="empty">Memuat data...</div>';
+  try{
+    if(currentPage==="dashboard") await renderDashboard(root);
+    if(currentPage==="courses") await renderCourses(root);
+    if(currentPage==="assignments") await renderAssignments(root);
+    if(currentPage==="announcements") await renderAnnouncements(root);
+    if(currentPage==="grades") await renderGrades(root);
+  }catch(e){root.innerHTML='<div class="notice">'+esc(e.message)+'</div>';}
+}
+async function renderDashboard(root){
+  const [c,a,n]=await Promise.all([
+    db.from("courses").select("id",{count:"exact",head:true}),
+    db.from("assignments").select("id",{count:"exact",head:true}),
+    db.from("announcements").select("id",{count:"exact",head:true})
+  ]);
+  const stats=[["Kelas tersedia",c.count??0],["Daftar tugas",a.count??0],["Pengumuman",n.count??0],["Akun aktif",profile.is_active?"Aktif":"Nonaktif"]];
+  const {data:ann=[]}=await db.from("announcements").select("title,body,published_at").order("published_at",{ascending:false}).limit(4);
+  root.innerHTML=`<div class="grid">${stats.map(s=>`<div class="card"><div class="muted">${s[0]}</div><div class="stat">${esc(s[1])}</div></div>`).join("")}</div>
+  <div class="two section"><div class="card"><h2>Aktivitas pembelajaran</h2><p class="muted">Akses materi, kerjakan tugas, dan pantau perkembangan belajar dari satu tempat.</p><div class="toolbar"><button onclick="navigate('courses')">Buka materi</button><button class="secondary" onclick="navigate('assignments')">Lihat tugas</button></div></div>
+  <div class="card"><h2>Informasi terbaru</h2><div class="stack">${ann.length?ann.map(x=>`<div class="course"><strong>${esc(x.title)}</strong><div class="muted">${esc(dateFmt(x.published_at))}</div><div>${esc((x.body||"").slice(0,110))}</div></div>`).join(""):'<div class="empty">Belum ada pengumuman.</div>'}</div></div></div>`;
+}
+async function renderCourses(root){
+  const {data,error}=await db.from("courses").select("id,title,description,status,class_id,teacher_id,subjects(name),classes(name),profiles:teacher_id(full_name)").order("created_at",{ascending:false});
+  if(error)throw error;coursesCache=data||[];
+  root.innerHTML=`<div class="card"><div class="row"><div><h2>Daftar kelas dan materi</h2><div class="muted">Materi pembelajaran berdasarkan mata pelajaran dan kelas.</div></div><span class="pill">${coursesCache.length} kelas</span></div><div class="course-list section">${coursesCache.length?coursesCache.map(c=>`<div class="course"><div class="row"><strong>${esc(c.title)}</strong><span class="pill">${esc(c.status)}</span></div><div class="muted">${esc(c.subjects?.name||"Mata pelajaran")} · ${esc(c.classes?.name||"Kelas")}</div><p>${esc(c.description||"Belum ada deskripsi.")}</p><button class="secondary" onclick="openCourse('${c.id}')">Lihat materi</button></div>`).join(""):'<div class="empty">Belum ada kelas yang dapat ditampilkan.</div>'}</div></div>`;
+}
+async function openCourse(id){
+  const {data:course,error}=await db.from("courses").select("id,title,description").eq("id",id).single();if(error){alert(error.message);return;}
+  const {data:lessons, error:le}=await db.from("lessons").select("*").eq("course_id",id).order("sort_order");if(le){alert(le.message);return;}
+  $("modalTitle").textContent=course.title;
+  $("modalContent").innerHTML=`<p class="muted">${esc(course.description||"")}</p>${lessons?.length?lessons.map(l=>`<article class="course"><strong>${esc(l.title)}</strong><p>${esc(l.content||"")}</p>${l.video_url?`<a target="_blank" rel="noopener" href="${esc(l.video_url)}">Buka video pembelajaran ↗</a>`:""}${l.attachment_url?`<p><a target="_blank" rel="noopener" href="${esc(l.attachment_url)}">Unduh lampiran ↗</a></p>`:""}</article>`).join(""):'<div class="empty">Belum ada materi yang dipublikasikan.</div>'}`;
+  $("modal").classList.remove("hidden");
+}
+async function renderAssignments(root){
+  const {data,error}=await db.from("assignments").select("id,title,instructions,due_at,max_score,course_id,courses(title)").eq("status","published").order("due_at");
+  if(error)throw error;
+  root.innerHTML=`<div class="card"><h2>Tugas pembelajaran</h2><div class="course-list">${data?.length?data.map(a=>`<div class="course"><strong>${esc(a.title)}</strong><div class="muted">${esc(a.courses?.title||"Kelas")} · Tenggat: ${esc(dateFmt(a.due_at))}</div><p>${esc(a.instructions||"Tidak ada instruksi tambahan.")}</p><button onclick="submitAssignment('${a.id}','${esc(a.title).replace(/'/g,"&#39;")}')">Kumpulkan tugas</button></div>`).join(""):'<div class="empty">Tidak ada tugas aktif.</div>'}</div></div>`;
+}
+function submitAssignment(id,title){
+  $("modalTitle").textContent="Kumpulkan: "+title;
+  $("modalContent").innerHTML=`<form id="submissionForm"><label>Jawaban / tautan tugas</label><textarea id="answerText" rows="6" placeholder="Tuliskan jawaban atau tautan Google Drive..." required></textarea><div class="form-actions"><button type="submit">Kirim tugas</button></div></form>`;
+  $("modal").classList.remove("hidden");
+  $("submissionForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    try{
+      const payload={assignment_id:id,student_id:currentUser.id,answer_text:$("answerText").value,submitted_at:new Date().toISOString(),status:"submitted"};
+      const {error}=await db.from("submissions").upsert(payload,{onConflict:"assignment_id,student_id"});if(error)throw error;
+      $("modal").classList.add("hidden");alert("Tugas berhasil dikirim.");renderPage();
+    }catch(err){alert(err.message);}
+  });
+}
+async function renderAnnouncements(root){
+  const {data,error}=await db.from("announcements").select("id,title,body,audience,published_at,is_pinned").order("is_pinned",{ascending:false}).order("published_at",{ascending:false});
+  if(error)throw error;
+  root.innerHTML=`<div class="card"><h2>Pengumuman sekolah</h2><div class="course-list">${data?.length?data.map(a=>`<article class="course"><div class="row"><strong>${esc(a.title)}</strong>${a.is_pinned?'<span class="pill">PENTING</span>':""}</div><div class="muted">${esc(dateFmt(a.published_at))} · ${esc(a.audience)}</div><p>${esc(a.body)}</p></article>`).join(""):'<div class="empty">Belum ada pengumuman.</div>'}</div></div>`;
+}
+async function renderGrades(root){
+  const {data,error}=await db.from("submissions").select("id,score,feedback,status,graded_at,assignments(title)").eq("student_id",currentUser.id).order("created_at",{ascending:false});
+  if(error)throw error;
+  root.innerHTML=`<div class="card"><h2>Rekap nilai tugas</h2><div class="course-list">${data?.length?data.map(s=>`<div class="course row"><div><strong>${esc(s.assignments?.title||"Tugas")}</strong><div class="muted">${esc(s.status)} ${s.feedback?"· "+esc(s.feedback):""}</div></div><div class="stat" style="font-size:23px">${s.score==null?"—":esc(s.score)}</div></div>`).join(""):'<div class="empty">Belum ada nilai yang tersedia.</div>'}</div></div>`;
+}
+function openCreateForm(){
+  if(currentPage==="courses"){
+    $("modalTitle").textContent="Buat kelas pembelajaran";
+    $("modalContent").innerHTML=`<form id="createForm"><label>Judul kelas</label><input id="fTitle" required><label>Deskripsi</label><textarea id="fDesc" rows="3"></textarea><label>ID Kelas (UUID)</label><input id="fClass" required placeholder="Salin UUID dari tabel classes"><label>ID Mata Pelajaran (UUID)</label><input id="fSubject" placeholder="Opsional"><label>Status</label><select id="fStatus"><option value="draft">Draft</option><option value="published">Publikasikan</option></select><div class="form-actions"><button type="submit">Simpan</button></div></form>`;
+    $("modal").classList.remove("hidden");
+    $("createForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      try{const payload={title:$("fTitle").value,description:$("fDesc").value,class_id:$("fClass").value,subject_id:$("fSubject").value||null,teacher_id:currentUser.id,status:$("fStatus").value};
+        const {error}=await db.from("courses").insert(payload);if(error)throw error;$("modal").classList.add("hidden");renderPage();
+      }catch(err){alert(err.message);}
+    });
+  } else if(currentPage==="announcements"){
+    $("modalTitle").textContent="Buat pengumuman";
+    $("modalContent").innerHTML=`<form id="createForm"><label>Judul</label><input id="fTitle" required><label>Isi pengumuman</label><textarea id="fBody" rows="5" required></textarea><label>Ditujukan kepada</label><select id="fAudience"><option value="all">Semua pengguna</option><option value="guru">Guru</option><option value="siswa">Siswa</option></select><div class="form-actions"><button type="submit">Terbitkan</button></div></form>`;
+    $("modal").classList.remove("hidden");
+    $("createForm").addEventListener("submit",async e=>{
+      e.preventDefault();
+      try{const {error}=await db.from("announcements").insert({title:$("fTitle").value,body:$("fBody").value,audience:$("fAudience").value,author_id:currentUser.id});if(error)throw error;$("modal").classList.add("hidden");renderPage();}
+      catch(err){alert(err.message);}
+    });
+  }
+}
+boot();
+</script>
+</body>
+</html>
